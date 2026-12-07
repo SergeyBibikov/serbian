@@ -1,0 +1,409 @@
+<!doctype html>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новые слова</title>
+</head>
+
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --text: #1f2430;
+    --muted: #667085;
+    --line: #e1e5ec;
+    --accent: #3b5bdb;
+    --stress: #d6336c;
+    --mark: #e3e8ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161b;
+      --surface: #1d2027;
+      --text: #eceef3;
+      --muted: #9aa1b2;
+      --line: #2e323c;
+      --accent: #8da2fb;
+      --stress: #ff7aa8;
+      --mark: #2b3358;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp(16px, 1.2vw + 12px, 22px);
+    line-height: 1.4;
+  }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 110px;
+  }
+
+  #count {
+    color: var(--muted);
+    font-size: 0.8em;
+    margin-bottom: 12px;
+  }
+
+  ol {
+    list-style: none;
+    counter-reset: w;
+    margin: 0;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  li {
+    counter-increment: w;
+    display: grid;
+    grid-template-columns: 2.5em 1fr 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+
+  /* hover only on devices that can really hover (avoids "sticky" hover on touch) */
+  @media (hover: hover) {
+    li:hover {
+      background: color-mix(in srgb, var(--accent) 7%, transparent);
+    }
+  }
+  /* tap feedback: only while the finger is down */
+  li:active {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  li::before {
+    content: counter(w);
+    text-align: right;
+    color: var(--muted);
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* a heavier line after every 10th word (one "day"); off after shuffle/filter */
+  ol:not(.no-days):not(.only-forgotten) li:nth-child(10n):not(:last-child) {
+    border-bottom: 2px solid var(--accent);
+  }
+
+  /* "Only Forgotten" toggle: hide everything that is not marked */
+  ol.only-forgotten li:not(.marked) {
+    display: none;
+  }
+  ol.only-forgotten {
+    border-bottom: 0;
+  }
+
+  .srb {
+    font-weight: 600;
+  }
+  .rus {
+    color: var(--muted);
+  }
+
+  .stress {
+    color: var(--stress);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* must come after the hover/active rules so marked rows keep their color */
+  li.marked {
+    background: var(--mark);
+  }
+
+  /* hide modes */
+  ol.only-srb .rus {
+    visibility: hidden;
+  }
+  ol.only-ru .srb {
+    visibility: hidden;
+  }
+
+  .controls {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.8em;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: var(--accent);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  @media (max-width: 520px) {
+    main {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+    li {
+      grid-template-columns: 1.6em 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+    }
+    .srb,
+    .rus {
+      overflow-wrap: anywhere;
+    }
+    .rus {
+      font-size: 0.9em;
+    }
+  }
+</style>
+
+<body>
+  <main>
+    <div id="count"></div>
+    <ol>
+      <li>
+        <div class="srb">pri sebi</div>
+        <div class="rus">в себе, в сознании, в здравом уме</div>
+      </li>
+
+      <li>
+        <div class="srb">doći pri sebi</div>
+        <div class="rus">прийти в себя</div>
+      </li>
+
+      <li>
+        <div class="srb">kuga</div>
+        <div class="rus">чума; бедствие</div>
+      </li>
+
+      <li>
+        <div class="srb">p<span class="stress">o</span>dmetnut</div>
+        <div class="rus">подброшенный, подложенный</div>
+      </li>
+
+      <li>
+        <div class="srb">p<span class="stress">e</span>canje</div>
+        <div class="rus">рыбалка</div>
+      </li>
+
+      <li>
+        <div class="srb">zabat</div>
+        <div class="rus">(арх.) фронтон</div>
+      </li>
+
+      <li>
+        <div class="srb">bolid</div>
+        <div class="rus">(сленг) придурок</div>
+      </li>
+
+      <li>
+        <div class="srb"><span class="stress">i</span>zričito</div>
+        <div class="rus">категорически, строго, однозначно</div>
+      </li>
+
+      <li>
+        <div class="srb">pr<span class="stress">o</span>vesti</div>
+        <div class="rus">провести (время, отпуск, ток, закон в жизнь)</div>
+      </li>
+
+      <li>
+        <div class="srb">dobar provod</div>
+        <div class="rus">хорошо погулять/потусить</div>
+      </li>
+
+      <li>
+        <div class="srb">smotan</div>
+        <div class="rus">неуклюжий, неловкий, рассеянный, «растяпа»</div>
+      </li>
+
+      <li>
+        <div class="srb">serija</div>
+        <div class="rus">(спорт.) подход</div>
+      </li>
+
+      <li>
+        <div class="srb">f<span class="stress">u</span>rati</div>
+        <div class="rus">
+          (сленг) носить с шиком; встречаться, "мутить" с кем-то; гнать, быстро
+          ехать
+        </div>
+      </li>
+
+      <li>
+        <div class="srb">na št<span class="stress">i</span>klama</div>
+        <div class="rus">на каблуках</div>
+      </li>
+
+      <li>
+        <div class="srb">pon<span class="stress">a</span>vljanje</div>
+        <div class="rus">(спорт.) повторение</div>
+      </li>
+
+      <li>
+        <div class="srb">preduz<span class="stress">i</span>mač</div>
+        <div class="rus">подрядчик, застройщик</div>
+      </li>
+
+      <li>
+        <div class="srb">kv<span class="stress">a</span>čilo</div>
+        <div class="rus">(авт.) сцепление</div>
+      </li>
+
+      <li>
+        <div class="srb">sprava</div>
+        <div class="rus">
+          тренажёр (в спортзале), снаряд (спортивный), прибор, устройство
+        </div>
+      </li>
+
+      <li>
+        <div class="srb">zl<span class="stress">o</span>činac</div>
+        <div class="rus">преступник, злодей</div>
+      </li>
+
+      <li>
+        <div class="srb">zl<span class="stress">o</span>stavljati</div>
+        <div class="rus">издеваться, жестоко обращаться</div>
+      </li>
+
+      <li>
+        <div class="srb">žm<span class="stress">u</span>riti</div>
+        <div class="rus">жмуриться; закрывать на что-то глаза</div>
+      </li>
+
+      <li>
+        <div class="srb">pouzd<span class="stress">a</span>nje</div>
+        <div class="rus">уверенность, доверие, надежда</div>
+      </li>
+
+      <li>
+        <div class="srb">rask<span class="stress">o</span>pčati</div>
+        <div class="rus">расстегнуть (пуговицы, молнию)</div>
+      </li>
+
+      <li>
+        <div class="srb">smotan kao sajla</div>
+        <div class="rus">
+          человек, который абсолютно не умеет крутиться в жизни
+        </div>
+      </li>
+
+      <li>
+        <div class="srb"><span class="stress">i</span>zdržati</div>
+        <div class="rus">выдержать, вытерпеть, продержаться</div>
+      </li>
+
+      <li>
+        <div class="srb">provod</div>
+        <div class="rus">развлечение, гулянка, тусовка</div>
+      </li>
+
+      <li>
+        <div class="srb">sajla</div>
+        <div class="rus">металлический трос, кабель</div>
+      </li>
+
+      <li>
+        <div class="srb">ljub<span class="stress">o</span>moran</div>
+        <div class="rus">ревнивый, завистливый</div>
+      </li>
+
+      <li>
+        <div class="srb">z<span class="stress">a</span>redom</div>
+        <div class="rus">продряд</div>
+      </li>
+    </ol>
+  </main>
+  <div class="controls">
+    <button onclick="shuffle()">🔀</button>
+    <button id="b-srb" onclick="setMode('only-srb')">Только 🇷🇸</button>
+    <button id="b-ru" onclick="setMode('only-ru')">Только 🇷🇺</button>
+    <button id="b-all" class="active" onclick="setMode('')">Все</button>
+    <button id="b-forgotten" onclick="toggleForgotten()">
+      Только выбранные
+    </button>
+  </div>
+</body>
+
+<script>
+  const ol = document.querySelector("ol");
+  const countEl = document.querySelector("#count");
+
+  function updateCount() {
+    const total = ol.children.length;
+    const marked = ol.querySelectorAll("li.marked").length;
+    countEl.textContent =
+      ol.classList.contains("only-forgotten") && marked === 0
+        ? "Выбранных слов нет. Нажмите «Только выбранные», чтобы вернуть весь список."
+        : `Всего слов: ${total}, выбрано: ${marked}`;
+  }
+
+  ol.addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (!li) return;
+    li.classList.toggle("marked");
+    updateCount();
+  });
+
+  function setMode(mode) {
+    ol.classList.remove("only-srb", "only-ru");
+    if (mode) ol.classList.add(mode);
+    document
+      .querySelectorAll("#b-srb, #b-ru, #b-all")
+      .forEach((b) => b.classList.remove("active"));
+    const id = { "only-srb": "b-srb", "only-ru": "b-ru", "": "b-all" }[mode];
+    document.getElementById(id).classList.add("active");
+  }
+
+  function shuffle() {
+    const lis = [...ol.children];
+    for (let i = lis.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lis[i], lis[j]] = [lis[j], lis[i]];
+    }
+    ol.replaceChildren(...lis);
+    ol.classList.add("no-days");
+  }
+
+  function toggleForgotten() {
+    const on = ol.classList.toggle("only-forgotten");
+    document.getElementById("b-forgotten").classList.toggle("active", on);
+    updateCount();
+  }
+
+  updateCount();
+</script>
